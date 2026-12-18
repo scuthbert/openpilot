@@ -10,6 +10,18 @@ on:
         description: "Rebuild even if EVPilot hasn't changed"
         type: boolean
         default: false
+      rebaseline:
+        description: "After an EVPilot rebase: treat today's rel + torque as a known-good pair (skips the torque-vs-rel guard once)"
+        type: boolean
+        default: false
+      base_rel:
+        description: "Optional: rel commit to merge from (overrides the last build's)"
+        type: string
+        default: ""
+      base_torque:
+        description: "Optional: torque commit to merge from (overrides the last build's)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -27,7 +39,10 @@ jobs:
       - name: Build and publish
         env:
           ORIGIN: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          FORCE: ${{ inputs.force && '1' || '0' }}
+          FORCE: ${{ (inputs.force || inputs.rebaseline) && '1' || '0' }}
+          REBASELINE: ${{ inputs.rebaseline && '1' || '0' }}
+          BASE_REL: ${{ inputs.base_rel }}
+          BASE_TORQUE: ${{ inputs.base_torque }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: scripts/build_tq_wb_prebuilt.sh

@@ -46,6 +46,13 @@ echo "torque $torque_sha"
 # the last published build records the rel and torque commits it came from
 base_rel="${BASE_REL:-}"
 base_torque="${BASE_TORQUE:-}"
+# after EVPilot rebases, rel and torque differ in files the guard can't tell are harmless (prebuilt
+# binaries, release-only model checks); REBASELINE=1 takes today's pair as the new known-good base
+if [ "${REBASELINE:-0}" = "1" ]; then
+  base_rel="$rel_sha"
+  base_torque="$torque_sha"
+  echo "rebaselining on today's rel + torque"
+fi
 if git fetch -q --depth 1 origin "+refs/heads/$OUT:refs/remotes/origin/$OUT" 2>/dev/null; then
   msg="$(git log -1 --format=%B "origin/$OUT")"
   # skip when the published build already comes from these two commits
